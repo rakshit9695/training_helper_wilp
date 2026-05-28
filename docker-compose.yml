@@ -1,0 +1,25 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      APP_SECRET: ${APP_SECRET:-dev-insecure-secret-change-me}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8080
+      STORAGE_PATH: /data
+    volumes:
+      - backend_storage:/data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE: http://localhost:8000
+        VITE_WS_BASE: ws://localhost:8000
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend_storage:

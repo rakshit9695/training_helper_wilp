@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: shareroom-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false   # set to your Vercel URL, e.g. https://shareroom.vercel.app
+      - key: STORAGE_BACKEND
+        value: local
+      - key: STORAGE_PATH
+        value: /var/data/storage
+      - key: MAX_VIEWERS_PER_ROOM
+        value: "50"
+      - key: MAX_FILE_SIZE_MB
+        value: "100"
+      - key: ROOM_QUOTA_MB
+        value: "1024"
+      - key: ROOM_IDLE_TTL_SECONDS
+        value: "7200"
+      - key: HOST_DISCONNECT_GRACE_SECONDS
+        value: "30"
+    disk:
+      name: shareroom-storage
+      mountPath: /var/data
+      sizeGB: 1
